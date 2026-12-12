@@ -1,41 +1,148 @@
 # TaskbarTimer
 
-Lightweight Windows floating countdown / count-up widget that sits near the taskbar.
+轻量级 Windows 任务栏悬浮计时小工具：透明无底色、可多条分行显示，支持上下班倒计时、正计时、目标日倒计时。
 
-## Features
+![图标](app.png)
 
-- Transparent text overlay (no background chrome)
-- Multiple timers stacked as separate lines
-- Modes: workday commute countdown, count-up from a date, countdown to a date
-- Compact / full styles, bold text, optional outline
-- Survives “Show Desktop”
-- Tray icon + right-click menu
-- Optional auto-start
+## 简介
 
-## Requirements
+TaskbarTimer 会在屏幕上显示一小块**只有文字、没有底板**的悬浮窗，默认贴在任务栏附近。适合下班倒计时、纪念日正计时、出行/考试等目标日倒计时。
 
-- Windows 10 / 11
-- .NET Framework 4.8 (included with modern Windows)
+特点：
 
-## Build
+- **轻量**：单个 exe，约几十 KB，不依赖额外运行时安装包
+- **隐蔽**：透明背景、可调字号/颜色/描边，尽量融入桌面
+- **多计时**：可同时启用多条，自动分行显示
+- **抗「显示桌面」**：点击右下角显示桌面后仍尽量保持可见
+- **只有悬浮窗置顶**：设置窗口不置顶，避免下拉菜单被顶掉
+
+## 功能一览
+
+| 功能 | 说明 |
+| --- | --- |
+| 上下班倒计时 | 按今天的上班/下班时间，显示距上班、距下班或加班时长 |
+| 正计时 | 从指定日期起累计（如入职天数） |
+| 倒计时 | 到指定日期为止（如元旦、出行） |
+| 完整 / 紧凑样式 | 完整显示时分秒；紧凑可用 `D+n` / `D-n` 等短格式 |
+| 多条目 | 设置里添加多条，勾选「启用」后分行显示 |
+| 右键开关 | 托盘或悬浮窗右键可快速勾选某条显隐 |
+| 拖动 / 锁定位置 | 左键拖动；可锁定防止误移 |
+| 开机自启 | 写入当前用户「启动」注册表项 |
+| 托盘图标 | 双击打开设置；右键同菜单 |
+
+## 系统要求
+
+- Windows 10 / Windows 11
+- .NET Framework 4.8（较新的 Windows 一般已自带）
+- **无需**安装 .NET SDK、Python 或其他运行时
+
+## 下载与运行
+
+1. 打开 [Releases](https://github.com/fig3458/TaskbarTimer/releases)
+2. 下载最新的 `TaskbarTimer.exe`
+3. 双击运行即可（可放到任意目录）
+
+也可从源码自行编译，见下文「编译」。
+
+## 使用说明
+
+### 基本操作
+
+1. 启动后，屏幕上会出现透明文字悬浮窗（默认在主屏工作区右下、任务栏上方附近）
+2. **左键拖动**可移动位置（未锁定时）
+3. **右键**打开菜单：切换条目显隐、显示秒、加粗、描边、置顶、锁定、设置、退出
+4. 系统托盘图标：**双击**打开设置；**右键**打开同一菜单
+
+### 设置多条计时
+
+打开 **设置...**：
+
+1. 左侧列表：已有计时条目  
+2. **添加 / 删除 / 上移**：管理条目顺序  
+3. 勾选 **启用（显示在悬浮窗）**：只有启用的条目会分行显示  
+4. 每条可单独设置：
+   - **名称**：显示在时间前面（如「下班」「出行」）
+   - **类型**：上下班 / 正计时 / 倒计时
+   - **样式**：完整 或 紧凑
+   - 上下班时间，或正计时/倒计时的日期
+5. 下方 **外观（全局）**：字号、透明度、文字色、显示秒、加粗、描边、右对齐、置顶、锁定位置、开机自启  
+6. 点 **保存**
+
+> 说明：全局里的「置顶」只作用于**下面那块悬浮文字**，设置窗口本身不会置顶。
+
+### 显示效果示例
+
+完整样式（示意）：
+
+```text
+下班 02:14:33
+出行 3天08:20:15
+```
+
+紧凑样式（示意）：
+
+```text
+下班 2:14:33
+出行 D-4
+```
+
+## 配置文件
+
+配置保存在：
+
+```text
+%AppData%\TaskbarTimer\config.xml
+```
+
+一般路径类似：
+
+```text
+C:\Users\<用户名>\AppData\Roaming\TaskbarTimer\config.xml
+```
+
+删除该文件后再次启动，会按默认项重新生成。
+
+## 编译
+
+本机已有 .NET Framework 4.x 编译器即可，**不需要**安装 Visual Studio / .NET SDK。
 
 ```bat
 build.bat
 ```
 
-Produces `TaskbarTimer.exe` (no installer, no extra runtime).
+成功后生成当前目录下的 `TaskbarTimer.exe`（已嵌入 `app.ico`）。
 
-## Usage
+源码文件：
 
-1. Run `TaskbarTimer.exe`
-2. Drag the floating text; right-click for menu
-3. Open **Settings** to add / enable / reorder timers
-4. Only the floating widget uses TopMost; the settings window does not
+| 文件 | 作用 |
+| --- | --- |
+| `Program.cs` | 入口、单实例 |
+| `MainForm.cs` | 悬浮窗、托盘、菜单、抗显示桌面 |
+| `SettingsForm.cs` | 设置界面 |
+| `AppConfig.cs` | 配置模型与读写 |
+| `TimerEngine.cs` | 计时文案格式化 |
+| `app.ico` / `app.png` | 应用图标 |
+| `build.bat` | 一键编译 |
 
-## Config
+## 常见问题
 
-Saved to `%AppData%\TaskbarTimer\config.xml`
+**设置里点「类型」下拉会立刻收起？**  
+旧版本里悬浮窗一直强制置顶，会把下拉顶掉。当前版本打开设置时会暂时取消悬浮窗置顶，设置窗本身也不置顶。请使用最新 Release。
 
-## License
+**点「显示桌面」后文字不见了？**  
+程序会拦截隐藏并定时把悬浮窗拉回。若仍异常，托盘右键选「显示悬浮窗」。
 
-MIT
+**如何卸载开机自启？**  
+设置里取消「开机自启」并保存；或退出程序后删除注册表  
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 中的 `TaskbarTimer` 项。
+
+**能否同时看下班和某个节日倒计时？**  
+可以。设置里添加两条，都勾选启用即可分行显示。
+
+## 许可证
+
+本项目采用 **[MIT License](LICENSE)** 开源。
+
+你可以自由使用、复制、修改、合并、发布、再授权以及销售本软件的副本，但需在所有副本中保留版权声明与许可声明。软件按「原样」提供，作者不承担因使用产生的担保责任。
+
+完整条文见仓库根目录 [`LICENSE`](LICENSE) 文件。
